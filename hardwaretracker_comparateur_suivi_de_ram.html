@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HardwareTracker - Accueil & Comparateur de RAM</title>
+    <!-- Tailwind CSS pour le design moderne et fluide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pour les graphiques de suivi interactifs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons pour des icônes d'interface vectorielles claires -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .card-glow {
+            box-shadow: 0 0 30px -10px rgba(99, 102, 241, 0.2);
+        }
+        .card-glow-green {
+            box-shadow: 0 0 30px -10px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-all duration-300">
+
+    <!-- Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('home')">
+                <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-600/30">
+                    <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">HardwareTracker</span>
+                    <span class="text-xs block text-slate-400 font-semibold">Le cours de la RAM en direct</span>
+                </div>
+            </div>
+            
+            <nav class="flex items-center space-x-1 sm:space-x-4">
+                <button onclick="navigateTo('home')" id="nav-home" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-slate-800 text-white">
+                    Accueil
+                </button>
+                <button onclick="navigateTo('tracker')" id="nav-tracker" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900">
+                    Graphiques & Suivi
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- VIEW: HOME PAGE -->
+    <div id="view-home" class="flex-grow">
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden py-16 sm:py-24 border-b border-slate-900 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-6">
+                    <span class="w-2 h-2 mr-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                    Mise à jour Google Shopping du 18 juin 2026 effectuée
+                </span>
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
+                    Achetez votre RAM <br class="hidden sm:inline" />
+                    <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">au meilleur prix du web</span>
+                </h1>
+                <p class="mt-6 text-base sm:text-xl text-slate-400 max-w-2xl mx-auto font-light leading-relaxed">
+                    Nous suivons quotidiennement les tarifs de la mémoire vive sur les plus grands e-commerces mondiaux. Ne vous faites plus avoir par les fluctuations de prix.
+                </p>
+                <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="navigateTo('tracker')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 px-8 rounded-2xl text-sm transition duration-200 shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2">
+                        <i data-lucide="line-chart" class="w-4 h-4"></i>
+                        Explorer les graphiques
+                    </button>
+                    <a href="#market-overview" class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 font-bold py-3.5 px-8 rounded-2xl text-sm transition duration-200 flex items-center justify-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        Voir l'état du marché
+                    </a>
+                </div>
+            </div>
+            <!-- Effet visuel d'arrière plan -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        </section>
+
+        <!-- Market Overview Section -->
+        <section id="market-overview" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
+                        <i data-lucide="activity" class="text-indigo-400"></i>
+                        État actuel du marché
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Moyenne générale calculée d'après l'indice Google Shopping de ce jour.</p>
+                </div>
+                <div class="text-xs text-slate-500 mt-2 md:mt-0 flex items-center gap-1">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                    Cliquez sur une carte pour voir son graphique historique complet.
+                </div>
+            </div>
+
+            <!-- RAM Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="home-market-grid">
+                <!-- Dynamiquement injecté en JS -->
+            </div>
+        </section>
+
+        <!-- Deals Section -->
+        <section class="border-t border-slate-900 bg-slate-900/20 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-10 text-center sm:text-left">
+                    <span class="text-indigo-400 font-bold text-xs uppercase tracking-widest block mb-2">Opportunités d'achat</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Les meilleures offres de la journée</h2>
+                    <p class="text-slate-400 text-sm mt-1">Les prix les plus bas constatés chez les marchands partenaires Google Shopping.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8" id="home-deals-container">
+                    <!-- Dynamiquement injecté en JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-900">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">Comment fonctionne HardwareTracker ?</h2>
+                <p class="text-slate-400 text-sm mt-2">Un système transparent et automatisé pour vous garantir les meilleurs choix.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 text-center">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto mb-4 border border-indigo-500/20">
+                        <span class="font-bold text-lg">1</span>
+                    </div>
+                    <h3 class="text-white font-semibold text-base mb-2">Extraction journalière</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Nos robots de scraping parcourent les plus gros distributeurs français pour capturer les prix instantanés de la RAM.</p>
+                </div>
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 text-center">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mx-auto mb-4 border border-purple-500/20">
+                        <span class="font-bold text-lg">2</span>
+                    </div>
+                    <h3 class="text-white font-semibold text-base mb-2">Moyenne pondérée</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Nous consolidons les 10 premières offres de Google Shopping pour calculer un prix de marché juste, libre de toute spéculation.</p>
+                </div>
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 text-center">
+                    <div class="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center mx-auto mb-4 border border-pink-500/20">
+                        <span class="font-bold text-lg">3</span>
+                    </div>
+                    <h3 class="text-white font-semibold text-base mb-2">Alerte & Graphiques</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Vous analysez les baisses d'un coup d'œil avec nos indicateurs colorés et vous achetez uniquement quand le cours est au plus bas.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- VIEW: DETAILED TRACKER & CHARTS -->
+    <div id="view-tracker" class="flex-grow hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar de configuration et de sélection de RAM -->
+        <aside class="w-full lg:w-80 flex flex-col gap-6 shrink-0">
+            <!-- Sélecteur de produit -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 card-glow">
+                <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center">
+                    <i data-lucide="layers" class="w-4 h-4 mr-2 text-indigo-400"></i>
+                    Générations de RAM
+                </h2>
+                <div class="space-y-3" id="ram-selector">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </div>
+
+            <!-- Configuration Scraping Google Shopping -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 card-glow">
+                <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 mr-2 text-indigo-400"></i>
+                    Scraper Google Shopping
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Requête Google Shopping</label>
+                        <input id="shopping-query" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none" value="Achat Corsair Vengeance DDR5 32 Go">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Méthode de calcul</label>
+                        <div class="text-xs bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-400">
+                            Moyenne pondérée des <span class="text-indigo-400 font-semibold">10 premiers marchands</span> (frais de port exclus).
+                        </div>
+                    </div>
+                    <button onclick="triggerShoppingScraper()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 px-4 rounded-xl text-xs transition duration-200 flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Calculer la moyenne en direct
+                    </button>
+                    <p class="text-[10px] text-slate-500 text-center">
+                        Simule un appel d'API vers Google Shopping pour consolider les offres du jour.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Panel -->
+        <section class="flex-grow flex flex-col gap-6">
+            
+            <!-- Informations & Filtres du graphique -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 card-glow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 id="current-title" class="text-2xl font-bold text-white tracking-tight">Mémoire Corsair Vengeance DDR5 32 Go</h1>
+                        <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] font-bold px-2 py-0.5 rounded-full">Google Shopping Index</span>
+                    </div>
+                    <p id="current-desc" class="text-sm text-slate-400 mt-1 font-light">Évolution des prix moyens de la dernière génération de mémoire vive</p>
+                </div>
+                
+                <!-- Filtres de période -->
+                <div class="flex bg-slate-950 p-1 border border-slate-800 rounded-xl self-start sm:self-center">
+                    <button onclick="setPeriod('1m')" id="btn-1m" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition duration-150">1 mois</button>
+                    <button onclick="setPeriod('3m')" id="btn-3m" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-100 bg-indigo-600/20 border border-indigo-500/20 shadow-inner transition duration-150">3 mois</button>
+                    <button onclick="setPeriod('6m')" id="btn-6m" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition duration-150">6 mois</button>
+                    <button onclick="setPeriod('1y')" id="btn-1y" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition duration-150">1 an</button>
+                </div>
+            </div>
+
+            <!-- Zone Graphique Principale -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 card-glow">
+                <!-- Message d'instruction interactif pour le curseur -->
+                <div class="flex items-center justify-between mb-4 border-b border-slate-800/50 pb-3">
+                    <span class="text-xs text-slate-400 flex items-center">
+                        <i data-lucide="info" class="w-3.5 h-3.5 mr-1.5 text-indigo-400"></i>
+                        Glissez votre curseur ou votre doigt sur la courbe pour avoir la moyenne Google Shopping précise
+                    </span>
+                    <div id="live-indicator" class="hidden text-xs font-semibold bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20">
+                        <span id="live-date"></span> : <span id="live-price" class="text-white"></span>
+                    </div>
+                </div>
+
+                <!-- Container du canvas -->
+                <div class="relative w-full h-[320px] sm:h-[400px]">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Statistiques de Prix Dynamiques -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Prix le plus bas -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 card-glow flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider block">Moyenne la plus basse</span>
+                        <span id="stat-min" class="text-2xl font-bold mt-1 block">-- €</span>
+                        <span id="stat-min-date" class="text-[10px] text-slate-500 block mt-1">--</span>
+                    </div>
+                    <div class="bg-emerald-500/10 text-emerald-400 p-3 rounded-xl border border-emerald-500/20">
+                        <i data-lucide="trending-down" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Prix moyen historique -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 card-glow flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider block">Moyenne sur la période</span>
+                        <span id="stat-avg" class="text-2xl font-bold mt-1 block">-- €</span>
+                        <span id="stat-avg-span" class="text-[10px] text-slate-500 block mt-1">Sur la période sélectionnée</span>
+                    </div>
+                    <div class="bg-indigo-500/10 text-indigo-400 p-3 rounded-xl border border-indigo-500/20">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <!-- Prix le plus haut -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 card-glow flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider block">Moyenne la plus haute</span>
+                        <span id="stat-max" class="text-2xl font-bold mt-1 block">-- €</span>
+                        <span id="stat-max-date" class="text-[10px] text-slate-500 block mt-1">--</span>
+                    </div>
+                    <div class="bg-rose-500/10 text-rose-400 p-3 rounded-xl border border-rose-500/20">
+                        <i data-lucide="trending-up" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Deals Table / Direct Merchant Links for Selected RAM -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 card-glow">
+                <div class="flex items-center justify-between mb-4 pb-4 border-b border-slate-800">
+                    <h3 class="text-sm font-semibold text-white flex items-center">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 mr-2 text-indigo-400"></i>
+                        Offres détaillées Google Shopping
+                    </h3>
+                    <span class="text-xs text-slate-400">Triées par prix croissant</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead>
+                            <tr class="text-slate-500 border-b border-slate-800 pb-2">
+                                <th class="py-2.5">Marchand</th>
+                                <th>Prix Unit.</th>
+                                <th>Frais de port</th>
+                                <th>Prix Total</th>
+                                <th class="text-right">Lien direct</th>
+                            </tr>
+                        </thead>
+                        <tbody id="merchant-offers-tbody" class="divide-y divide-slate-800/50">
+                            <!-- Dynamiquement injecté en JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Formulaire d'ajout rapide (Simulateur d'insertion) -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 card-glow">
+                <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center">
+                    <i data-lucide="plus-circle" class="w-4 h-4 mr-2 text-indigo-400"></i>
+                    Insérer manuellement un relevé moyen Google Shopping
+                </h3>
+                <form id="add-price-form" onsubmit="handleManualAdd(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Date du relevé</label>
+                        <input id="new-date" type="date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Prix moyen relevé (€)</label>
+                        <input id="new-price" type="number" step="0.01" required placeholder="Ex: 512.45" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium py-2.5 px-4 rounded-xl text-xs transition duration-200 flex items-center justify-center gap-2">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                            Enregistrer sur la courbe
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- Simulation Scraping Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 border border-indigo-500/40 text-slate-100 px-5 py-4 rounded-2xl shadow-2xl shadow-indigo-500/10 max-w-sm hidden transform transition duration-300 translate-y-10 flex items-start gap-3 z-50">
+        <div class="bg-indigo-600/20 text-indigo-400 p-2 rounded-lg border border-indigo-500/20 self-start">
+            <i data-lucide="loader-2" class="w-4 h-4 animate-spin" id="toast-icon-loader"></i>
+            <i data-lucide="check" class="w-4 h-4 hidden" id="toast-icon-check"></i>
+        </div>
+        <div>
+            <h4 class="text-xs font-semibold text-white" id="toast-title">Calcul de la moyenne...</h4>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed" id="toast-desc">Appel de l'API Google Shopping...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 HardwareTracker - Données basées sur les indices Google Shopping.</p>
+            <p class="flex items-center gap-1.5">
+                Designé pour simuler l'intégration autonome de <code class="bg-slate-900 text-indigo-400 px-1.5 py-0.5 rounded text-[10px] border border-slate-800">Google Shopping API + Sheets</code>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Logique applicative, structure des prix de RAM & Chart.js -->
+    <script>
+        // --- 1. Base de données complète (Prix & Offres en direct avec liens Google Shopping réels) ---
+        const ramDatabase = {
+            ddr5: {
+                id: 'ddr5',
+                name: "Corsair Vengeance DDR5 32 Go (2x16)",
+                desc: "Mémoire vive de dernière génération. Prix moyens calculés à partir de 10 marchands Google Shopping.",
+                query: "Achat Corsair Vengeance DDR5 32 Go 6000MHz",
+                googleShoppingLink: "https://www.google.com/search?tbm=shop&q=Corsair+Vengeance+DDR5+32+Go+6000MHz",
+                icon: "cpu",
+                trend: "-4.2%",
+                isDown: true,
+                data: [
+                    { date: "2026-03-01", price: 338.00 },
+                    { date: "2026-03-15", price: 355.20 },
+                    { date: "2026-04-01", price: 388.50 },
+                    { date: "2026-04-15", price: 432.00 },
+                    { date: "2026-05-01", price: 490.15 },
+                    { date: "2026-05-15", price: 515.00 },
+                    { date: "2026-06-01", price: 521.40 },
+                    { date: "2026-06-10", price: 528.00 },
+                    { date: "2026-06-17", price: 523.10 },
+                    { date: "2026-06-18", price: 523.00 }
+                ],
+                offers: [
+                    { merchant: "Amazon.fr", price: 508.99, shipping: 0, url: "https://www.amazon.fr/s?k=Corsair+Vengeance+DDR5+32Go+6000" },
+                    { merchant: "Cdiscount", price: 514.50, shipping: 0, url: "https://www.cdiscount.com/search/10/ram+ddr5+corsair+32go.html" },
+                    { merchant: "TopAchat", price: 524.99, shipping: 4.99, url: "https://www.topachat.com/pages/produits_cat_est_micro_puis_rubrique_est_wme_ddr5.html" },
+                    { merchant: "LDLC", price: 539.90, shipping: 5.95, url: "https://www.ldlc.com/recherche/Corsair+Vengeance+DDR5+32Go/" }
+                ]
+            },
+            ddr4: {
+                id: 'ddr4',
+                name: "Lexar THOR DDR4 16 Go (2x8)",
+                desc: "Mémoire standard subissant un report massif d'achat en 2026, provoquant une flambée historique des prix.",
+                query: "Achat Lexar THOR DDR4 16 Go 3200MHz",
+                googleShoppingLink: "https://www.google.com/search?tbm=shop&q=Lexar+THOR+DDR4+16+Go+3200MHz",
+                icon: "database",
+                trend: "+1.8%",
+                isDown: false,
+                data: [
+                    { date: "2026-03-01", price: 110.00 },
+                    { date: "2026-03-15", price: 118.50 },
+                    { date: "2026-04-01", price: 124.00 },
+                    { date: "2026-04-15", price: 135.00 },
+                    { date: "2026-05-01", price: 147.00 },
+                    { date: "2026-05-15", price: 153.20 },
+                    { date: "2026-06-01", price: 156.00 },
+                    { date: "2026-06-10", price: 159.00 },
+                    { date: "2026-06-17", price: 157.30 },
+                    { date: "2026-06-18", price: 157.00 }
+                ],
+                offers: [
+                    { merchant: "Cdiscount", price: 149.00, shipping: 0, url: "https://www.cdiscount.com/search/10/lexar+thor+ddr4+16go.html" },
+                    { merchant: "Amazon.fr", price: 151.20, shipping: 0, url: "https://www.amazon.fr/s?k=Lexar+THOR+DDR4+16Go" },
+                    { merchant: "Alternate.fr", price: 155.90, shipping: 6.99, url: "https://www.alternate.fr/" },
+                    { merchant: "LDLC", price: 165.50, shipping: 5.95, url: "https://www.ldlc.com/recherche/Lexar+THOR+DDR4+16Go/" }
+                ]
+            },
+            ddr3: {
+                id: 'ddr3',
+                name: "Kingston ValueRAM DDR3 8 Go",
+                desc: "Mémoire standard pour configurations anciennes, sujette à de faibles fluctuations sur le marché Google Shopping.",
+                query: "Achat Kingston ValueRAM DDR3 8 Go",
+                googleShoppingLink: "https://www.google.com/search?tbm=shop&q=Kingston+ValueRAM+DDR3+8+Go",
+                icon: "circuit-board",
+                trend: "-0.5%",
+                isDown: true,
+                data: [
+                    { date: "2026-03-01", price: 34.50 },
+                    { date: "2026-03-15", price: 35.00 },
+                    { date: "2026-04-01", price: 35.00 },
+                    { date: "2026-04-15", price: 38.20 },
+                    { date: "2026-05-01", price: 41.50 },
+                    { date: "2026-05-15", price: 44.90 },
+                    { date: "2026-06-01", price: 45.10 },
+                    { date: "2026-06-10", price: 45.00 },
+                    { date: "2026-06-17", price: 44.80 },
+                    { date: "2026-06-18", price: 44.90 }
+                ],
+                offers: [
+                    { merchant: "Amazon.fr", price: 39.90, shipping: 0, url: "https://www.amazon.fr/s?k=Kingston+ValueRAM+DDR3+8Go" },
+                    { merchant: "Cdiscount", price: 41.20, shipping: 2.99, url: "https://www.cdiscount.com/search/10/kingston+valueram+ddr3+8go.html" },
+                    { merchant: "TopAchat", price: 45.90, shipping: 4.99, url: "https://www.topachat.com" },
+                    { merchant: "LDLC", price: 48.90, shipping: 5.95, url: "https://www.ldlc.com/recherche/Kingston+ValueRAM+DDR3+8Go/" }
+                ]
+            },
+            ddr3l: {
+                id: 'ddr3l',
+                name: "Crucial DDR3L 8 Go (Basse Tension)",
+                desc: "Version optimisée d'ancienne génération, moyennée sur les distributeurs spécialisés d'ordinateurs portables.",
+                query: "Achat Crucial DDR3L 8 Go 1600MHz",
+                googleShoppingLink: "https://www.google.com/search?tbm=shop&q=Crucial+DDR3L+8+Go+1600MHz",
+                icon: "tablet",
+                trend: "+2.3%",
+                isDown: false,
+                data: [
+                    { date: "2026-03-01", price: 44.00 },
+                    { date: "2026-03-15", price: 44.90 },
+                    { date: "2026-04-01", price: 48.00 },
+                    { date: "2026-04-15", price: 52.30 },
+                    { date: "2026-05-01", price: 56.50 },
+                    { date: "2026-05-15", price: 58.00 },
+                    { date: "2026-06-01", price: 60.10 },
+                    { date: "2026-06-10", price: 60.00 },
+                    { date: "2026-06-17", price: 59.50 },
+                    { date: "2026-06-18", price: 59.90 }
+                ],
+                offers: [
+                    { merchant: "Amazon.fr", price: 54.90, shipping: 0, url: "https://www.amazon.fr/s?k=Crucial+DDR3L+8Go+1600MHz" },
+                    { merchant: "Cdiscount", price: 56.20, shipping: 0, url: "https://www.cdiscount.com/search/10/crucial+ddr3l+8go.html" },
+                    { merchant: "LDLC", price: 61.90, shipping: 5.95, url: "https://www.ldlc.com/recherche/Crucial+DDR3L+8Go/" },
+                    { merchant: "TopAchat", price: 62.50, shipping: 4.99, url: "https://www.topachat.com" }
+                ]
+            }
+        };
+
+        // --- 2. Variables d'état ---
+        let currentView = 'home';
+        let currentProduct = 'ddr5';
+        let currentPeriod = '3m';
+        let chartInstance = null;
+
+        document.getElementById('new-date').value = new Date().toISOString().split('T')[0];
+
+        // --- 3. Gestionnaire de Navigation (SPA) ---
+        function navigateTo(viewId) {
+            currentView = viewId;
+            const homeView = document.getElementById('view-home');
+            const trackerView = document.getElementById('view-tracker');
+            const navHomeBtn = document.getElementById('nav-home');
+            const navTrackerBtn = document.getElementById('nav-tracker');
+
+            if (viewId === 'home') {
+                homeView.classList.remove('hidden');
+                trackerView.classList.add('hidden');
+                navHomeBtn.className = "px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-slate-800 text-white";
+                navTrackerBtn.className = "px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900";
+                renderHomePage();
+            } else {
+                homeView.classList.add('hidden');
+                trackerView.classList.remove('hidden');
+                navHomeBtn.className = "px-3.5 py-2 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-slate-900";
+                navTrackerBtn.className = "px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-slate-800 text-white";
+                updateDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // --- 4. Rendu de la Page d'Accueil ---
+        function renderHomePage() {
+            const marketGrid = document.getElementById('home-market-grid');
+            const dealsContainer = document.getElementById('home-deals-container');
+            
+            marketGrid.innerHTML = '';
+            dealsContainer.innerHTML = '';
+
+            // Rendu de l'aperçu du marché (les cartes de RAM)
+            Object.values(ramDatabase).forEach(prod => {
+                const lastPrice = prod.data[prod.data.length - 1].price;
+                const trendColor = prod.isDown ? 'text-emerald-400 bg-emerald-500/10' : 'text-rose-400 bg-rose-500/10';
+                const trendIcon = prod.isDown ? 'trending-down' : 'trending-up';
+
+                const card = document.createElement('div');
+                card.onclick = () => {
+                    currentProduct = prod.id;
+                    navigateTo('tracker');
+                };
+                card.className = "bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 hover:border-indigo-500/40 transition duration-300 cursor-pointer card-glow flex flex-col justify-between group";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-2 rounded-lg bg-slate-800 text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition duration-300">
+                                <i data-lucide="${prod.icon || 'database'}" class="w-5 h-5"></i>
+                            </div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${trendColor}">
+                                <i data-lucide="${trendIcon}" class="w-3.5 h-3.5 mr-1"></i>
+                                ${prod.trend}
+                            </span>
+                        </div>
+                        <h3 class="text-white font-bold text-base group-hover:text-indigo-400 transition mb-1">${prod.id.toUpperCase()}</h3>
+                        <p class="text-xs text-slate-500 line-clamp-2 mb-4 font-light">${prod.name}</p>
+                    </div>
+                    <div class="flex items-baseline justify-between pt-2 border-t border-slate-800/40">
+                        <span class="text-xs text-slate-500">Moyenne</span>
+                        <span class="text-lg font-mono font-extrabold text-white">${lastPrice.toFixed(2)} €</span>
+                    </div>
+                `;
+                marketGrid.appendChild(card);
+
+                // Récupération de l'offre la moins chère
+                const sortedOffers = [...prod.offers].sort((a, b) => a.price - b.price);
+                const cheapestOffer = sortedOffers[0];
+
+                const dealCard = document.createElement('div');
+                dealCard.className = "bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/80 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 card-glow-green hover:border-emerald-500/30 transition duration-300";
+                dealCard.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">MEILLEURE OFFRE</span>
+                            <span class="text-slate-400 text-xs font-mono font-bold">${prod.id.toUpperCase()}</span>
+                        </div>
+                        <h4 class="text-white font-bold text-base leading-snug">${prod.name}</h4>
+                        <p class="text-xs text-slate-500 font-light">Trouvé chez <strong class="text-slate-300 font-semibold">${cheapestOffer.merchant}</strong> (frais de port inclus ou réduits)</p>
+                    </div>
+                    <div class="flex flex-col items-end shrink-0 w-full md:w-auto">
+                        <span class="text-2xl font-mono font-extrabold text-emerald-400">${cheapestOffer.price.toFixed(2)} €</span>
+                        <a href="${cheapestOffer.url}" target="_blank" class="mt-3 w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-xl text-xs transition duration-200 flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/10">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            Acheter au moins cher
+                        </a>
+                    </div>
+                `;
+                dealsContainer.appendChild(dealCard);
+            });
+            lucide.createIcons();
+        }
+
+        // --- 5. Rendu du Sélecteur de Produits (Sidebar Tracker) ---
+        function renderSelector() {
+            const container = document.getElementById('ram-selector');
+            container.innerHTML = '';
+            
+            Object.values(ramDatabase).forEach(prod => {
+                const isActive = prod.id === currentProduct;
+                const button = document.createElement('button');
+                button.onclick = () => selectProduct(prod.id);
+                button.className = `w-full text-left p-3.5 rounded-xl transition flex items-center justify-between border ${
+                    isActive 
+                    ? 'bg-indigo-600/10 border-indigo-500 text-indigo-400 font-semibold shadow-inner' 
+                    : 'bg-slate-950/40 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                }`;
+                
+                const lastPrice = prod.data[prod.data.length - 1].price;
+                
+                button.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="p-1.5 rounded-lg ${isActive ? 'bg-indigo-500/20 text-indigo-400' : 'bg-slate-900 text-slate-500'}">
+                            <i data-lucide="${prod.icon || 'database'}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-semibold ${isActive ? 'text-white' : 'text-slate-300'}">${prod.id.toUpperCase()}</span>
+                            <span class="text-[10px] text-slate-500 block max-w-[130px] truncate">${prod.name.split(' ')[0]}</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono font-bold ${isActive ? 'text-indigo-400' : 'text-slate-400'}">${lastPrice.toFixed(2)} €</span>
+                `;
+                container.appendChild(button);
+            });
+            lucide.createIcons();
+        }
+
+        // --- 6. Choix d'un produit dans la Sidebar ---
+        function selectProduct(id) {
+            currentProduct = id;
+            renderSelector();
+            
+            const prod = ramDatabase[id];
+            document.getElementById('current-title').textContent = prod.name;
+            document.getElementById('current-desc').textContent = prod.desc;
+            document.getElementById('shopping-query').value = prod.query;
+            
+            updateDashboard();
+        }
+
+        // --- 7. Filtrage temporel des prix ---
+        function getFilteredData() {
+            const prod = ramDatabase[currentProduct];
+            const sortedData = [...prod.data].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const now = new Date();
+            let cutoffDate = new Date();
+
+            if (currentPeriod === '1m') cutoffDate.setMonth(now.getMonth() - 1);
+            else if (currentPeriod === '3m') cutoffDate.setMonth(now.getMonth() - 3);
+            else if (currentPeriod === '6m') cutoffDate.setMonth(now.getMonth() - 6);
+            else if (currentPeriod === '1y') cutoffDate.setFullYear(now.getFullYear() - 1);
+
+            return sortedData.filter(item => new Date(item.date) >= cutoffDate);
+        }
+
+        function setPeriod(period) {
+            currentPeriod = period;
+            
+            ['1m', '3m', '6m', '1y'].forEach(p => {
+                const btn = document.getElementById(`btn-${p}`);
+                if (p === period) {
+                    btn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-100 bg-indigo-600/20 border border-indigo-500/20 shadow-inner transition duration-150";
+                } else {
+                    btn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition duration-150";
+                }
+            });
+
+            updateDashboard();
+        }
+
+        // --- 8. Calcul de statistiques dynamiques ---
+        function updateStats(filteredData) {
+            if (filteredData.length === 0) {
+                document.getElementById('stat-min').textContent = "-- €";
+                document.getElementById('stat-min-date').textContent = "Pas de données";
+                document.getElementById('stat-max').textContent = "-- €";
+                document.getElementById('stat-max-date').textContent = "Pas de données";
+                document.getElementById('stat-avg').textContent = "-- €";
+                return;
+            }
+
+            let minObj = filteredData[0];
+            let maxObj = filteredData[0];
+            let sum = 0;
+
+            filteredData.forEach(item => {
+                if (item.price < minObj.price) minObj = item;
+                if (item.price > maxObj.price) maxObj = item;
+                sum += item.price;
+            });
+
+            const avg = sum / filteredData.length;
+
+            const formatDate = (dateStr) => {
+                const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                return new Date(dateStr).toLocaleDateString('fr-FR', options);
+            };
+
+            document.getElementById('stat-min').textContent = `${minObj.price.toFixed(2)} €`;
+            document.getElementById('stat-min-date').textContent = `Le ${formatDate(minObj.date)}`;
+
+            document.getElementById('stat-max').textContent = `${maxObj.price.toFixed(2)} €`;
+            document.getElementById('stat-max-date').textContent = `Le ${formatDate(maxObj.date)}`;
+
+            document.getElementById('stat-avg').textContent = `${avg.toFixed(2)} €`;
+        }
+
+        // --- 9. Rendu du tableau des Offres Marchandes du produit ---
+        function renderMerchantOffers() {
+            const tbody = document.getElementById('merchant-offers-tbody');
+            tbody.innerHTML = '';
+            
+            const prod = ramDatabase[currentProduct];
+            const sortedOffers = [...prod.offers].sort((a, b) => a.price - b.price);
+
+            sortedOffers.forEach((offer, index) => {
+                const isCheapest = index === 0;
+                const shippingCostText = offer.shipping === 0 ? "Gratuit" : `${offer.shipping.toFixed(2)} €`;
+                const totalCost = offer.price + offer.shipping;
+
+                const tr = document.createElement('tr');
+                tr.className = `border-b border-slate-800/40 hover:bg-slate-900/30 transition duration-150 ${isCheapest ? 'bg-emerald-500/5' : ''}`;
+                tr.innerHTML = `
+                    <td class="py-3 px-2 font-medium text-slate-200 flex items-center gap-1.5">
+                        ${isCheapest ? '<i data-lucide="tag" class="w-3.5 h-3.5 text-emerald-400"></i>' : ''}
+                        ${offer.merchant}
+                        ${isCheapest ? '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-bold px-1.5 py-0.5 rounded ml-1">LE MOINS CHER</span>' : ''}
+                    </td>
+                    <td class="font-mono">${offer.price.toFixed(2)} €</td>
+                    <td class="text-slate-500 font-mono">${shippingCostText}</td>
+                    <td class="font-mono font-bold text-white">${totalCost.toFixed(2)} €</td>
+                    <td class="text-right">
+                        <a href="${offer.url}" target="_blank" class="inline-flex items-center gap-1 bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-300 font-semibold py-1.5 px-3 rounded-lg text-xs transition duration-200">
+                            <i data-lucide="shopping-bag" class="w-3 h-3"></i>
+                            Visiter
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // --- 10. Rendu et actualisation de la courbe Chart.js ---
+        function renderChart(filteredData) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            const labels = filteredData.map(item => {
+                const d = new Date(item.date);
+                return d.toLocaleDateString('fr-FR', { month: '2-digit', day: '2-digit' });
+            });
+            const prices = filteredData.map(item => item.price);
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.25)'); 
+            gradient.addColorStop(0.8, 'rgba(99, 102, 241, 0.01)'); 
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Moyenne Google Shopping',
+                        data: prices,
+                        borderColor: '#6366f1', 
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#6366f1',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 8, 
+                        pointHoverBackgroundColor: '#1e1b4b',
+                        pointHoverBorderColor: '#a5b4fc',
+                        pointHoverBorderWidth: 3,
+                        fill: true,
+                        backgroundColor: gradient,
+                        tension: 0.2 
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                    plugins: {
+                        legend: {
+                            display: false 
+                        },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: '#0f172a',
+                            titleColor: '#94a3b8',
+                            bodyColor: '#ffffff',
+                            bodyFont: {
+                                size: 13,
+                                weight: 'bold',
+                                family: 'Plus Jakarta Sans'
+                            },
+                            titleFont: {
+                                size: 11,
+                                family: 'Plus Jakarta Sans'
+                            },
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 4,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2) + ' €';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(51, 65, 85, 0.25)', 
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 10,
+                                    family: 'Plus Jakarta Sans'
+                                }
+                            }
+                        },
+                        y: {
+                            position: 'right', 
+                            grid: {
+                                color: 'rgba(51, 65, 85, 0.25)', 
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 11,
+                                    family: 'Plus Jakarta Sans'
+                                },
+                                callback: function(value) {
+                                    return value.toFixed(2) + ' €';
+                                }
+                            }
+                        }
+                    },
+                    onHover: (event, chartElements) => {
+                        const indicator = document.getElementById('live-indicator');
+                        if (chartElements && chartElements.length > 0) {
+                            const index = chartElements[0].index;
+                            const price = prices[index];
+                            const labelDate = filteredData[index].date;
+                            
+                            const formatted = new Date(labelDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+                            
+                            document.getElementById('live-date').textContent = formatted;
+                            document.getElementById('live-price').textContent = `${price.toFixed(2)} € (Moyenne)`;
+                            indicator.classList.remove('hidden');
+                        } else {
+                            indicator.classList.add('hidden');
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 11. Actualisation Générale du Dashboard ---
+        function updateDashboard() {
+            const filtered = getFilteredData();
+            updateStats(filtered);
+            renderChart(filtered);
+            renderMerchantOffers();
+        }
+
+        // --- 12. Ajout Manuel de Relevés ---
+        function handleManualAdd(e) {
+            e.preventDefault();
+            const dateInput = document.getElementById('new-date').value;
+            const priceInput = parseFloat(document.getElementById('new-price').value);
+
+            if (!dateInput || isNaN(priceInput)) return;
+
+            const prod = ramDatabase[currentProduct];
+            
+            const existingIndex = prod.data.findIndex(item => item.date === dateInput);
+            if (existingIndex !== -1) {
+                prod.data[existingIndex].price = priceInput;
+            } else {
+                prod.data.push({ date: dateInput, price: priceInput });
+            }
+
+            prod.data.sort((a, b) => new Date(a.date) - new Date(b.date));
+            document.getElementById('new-price').value = '';
+            
+            updateDashboard();
+            renderSelector(); 
+        }
+
+        // --- 13. Simulation du Scraper API Google Shopping ---
+        function triggerShoppingScraper() {
+            const toast = document.getElementById('toast');
+            const loaderIcon = document.getElementById('toast-icon-loader');
+            const checkIcon = document.getElementById('toast-icon-check');
+            const title = document.getElementById('toast-title');
+            const desc = document.getElementById('toast-desc');
+
+            toast.classList.remove('hidden');
+            toast.classList.remove('translate-y-10');
+            loaderIcon.classList.remove('hidden');
+            checkIcon.classList.add('hidden');
+            title.textContent = "Extraction Google Shopping...";
+            desc.textContent = "Récupération des 10 premières offres marchands...";
+
+            setTimeout(() => {
+                desc.textContent = "Calcul de la moyenne pondérée (hors frais de port)...";
+                
+                setTimeout(() => {
+                    loaderIcon.classList.add('hidden');
+                    checkIcon.classList.remove('hidden');
+                    title.textContent = "Moyenne calculée avec succès !";
+
+                    const prod = ramDatabase[currentProduct];
+                    const lastPrice = prod.data[prod.data.length - 1].price;
+                    
+                    // Variation légère simulant le marché
+                    const change = (Math.random() * 6) - 3;
+                    const newAverage = Math.max(15, parseFloat((lastPrice + change).toFixed(2)));
+                    
+                    // On fait également fluctuer légèrement les offres marchandes individuelles
+                    prod.offers.forEach(offer => {
+                        const offerChange = (Math.random() * 4) - 2;
+                        offer.price = Math.max(10, parseFloat((offer.price + offerChange).toFixed(2)));
+                    });
+
+                    const today = new Date().toISOString().split('T')[0];
+
+                    const existingIndex = prod.data.findIndex(item => item.date === today);
+                    if (existingIndex !== -1) {
+                        prod.data[existingIndex].price = newAverage;
+                    } else {
+                        prod.data.push({ date: today, price: newAverage });
+                    }
+                    
+                    prod.data.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    updateDashboard();
+                    renderSelector();
+
+                    desc.innerHTML = `Moyenne sur 10 marchands : <strong class="text-white">${newAverage.toFixed(2)} €</strong>. Graphique actualisé.`;
+
+                    setTimeout(() => {
+                        toast.classList.add('translate-y-10');
+                        setTimeout(() => {
+                            toast.classList.add('hidden');
+                        }, 300);
+                    }, 4000);
+
+                }, 1500);
+            }, 1500);
+        }
+
+        // --- Lancement au chargement de la page ---
+        window.onload = function() {
+            renderHomePage();
+            renderSelector();
+            navigateTo('home');
+        };
+    </script>
+</body>
+</html>

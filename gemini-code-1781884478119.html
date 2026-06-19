@@ -1,0 +1,53 @@
+<script>
+        // --- 1. Base de données dynamique ---
+        let ramDatabase = {};
+
+        async function loadDataFromSheets() {
+            // URL d'export CSV de votre Google Sheet
+            const csvUrl = 'https://docs.google.com/spreadsheets/d/1dQnr2unZ9slW4r_nIYIyvmIDEkf4lr91OC9KmLJbQ6c/export?format=csv';
+            
+            try {
+                const response = await fetch(csvUrl);
+                const csvText = await response.text();
+                const rows = csvText.split('\n').slice(1); // On ignore l'en-tête
+                
+                rows.forEach(row => {
+                    const [id, name, desc, query, link, icon, date, price] = row.split(',');
+                    if (!id) return;
+                    
+                    if (!ramDatabase[id]) {
+                        ramDatabase[id] = { 
+                            id, name, desc, query, googleShoppingLink: link, icon, 
+                            data: [], offers: [] 
+                        };
+                    }
+                    if (date && price) {
+                        ramDatabase[id].data.push({ date: date.trim(), price: parseFloat(price) });
+                    }
+                });
+
+                // Initialisation de l'interface
+                renderHomePage();
+                renderSelector();
+                console.log("Données Google Sheets chargées avec succès !");
+            } catch (err) {
+                console.error("Erreur lors du chargement du Google Sheet :", err);
+            }
+        }
+
+        // --- 2. Variables d'état ---
+        let currentView = 'home';
+        let currentProduct = 'ddr5'; // Assurez-vous que cet ID existe dans votre Sheet
+        let currentPeriod = '3m';
+        let chartInstance = null;
+
+        // ... (Gardez le reste de vos fonctions : navigateTo, renderHomePage, updateDashboard, etc.)
+
+        // --- 3. Lancement au chargement ---
+        window.onload = function() {
+            loadDataFromSheets();
+            navigateTo('home');
+        };
+    </script>
+</body>
+</html>
